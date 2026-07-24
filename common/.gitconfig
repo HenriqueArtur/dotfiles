@@ -1,0 +1,39 @@
+[user]
+	name = Henrique Artur
+	email = contato@henriqueartur.com
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	default = current
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[rebase]
+	autoStash = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+
+[merge]
+	conflictStyle = zdiff3
+
+[core]
+	editor = nvim
+
+[alias]
+	s = status --short --branch
+	co = checkout
+	sw = switch
+	br = branch
+	lg = log --oneline --graph --decorate --all -30
+	last = log -1 HEAD --stat
+	unstage = restore --staged
+	amend = commit --amend --no-edit
