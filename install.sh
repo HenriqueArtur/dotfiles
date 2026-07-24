@@ -1,9 +1,30 @@
 #!/usr/bin/env bash
 # Install dotfiles on macOS or Linux. Idempotent.
+#
+# Usage:
+#   ./install.sh           # refuse to overwrite existing non-symlink files
+#   ./install.sh --force   # back existing files up as <file>.pre-dotfiles.bak,
+#                          # then symlink. Used by automated provisioning where
+#                          # the OS ships default dotfiles (e.g. /etc/skel/.zshrc).
 
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FORCE=0
+
+for arg in "$@"; do
+  case "$arg" in
+    -f|--force) FORCE=1 ;;
+    -h|--help)
+      sed -n '2,10p' "${BASH_SOURCE[0]}"
+      exit 0
+      ;;
+    *)
+      echo "[dotfiles] unknown argument: $arg" >&2
+      exit 2
+      ;;
+  esac
+done
 
 detect_os() {
   case "$(uname -s)" in
@@ -48,9 +69,22 @@ apply_layer() {
     fi
 
     if [ -e "$dest" ]; then
-      echo "[dotfiles/$label] ERR $rel — file exists and is not a symlink, refusing to overwrite" >&2
-      echo "                      back it up manually and re-run" >&2
-      exit 1
+      if [ "$FORCE" -eq 1 ]; then
+        local backup="${dest}.pre-dotfiles.bak"
+        if [ -e "$backup" ]; then
+          # Second run with --force: original was already backed up. Remove the
+          # current file (which is either an OS-shipped default or a stale copy)
+          # and re-link. The backup stays as the historical record.
+          rm -f "$dest"
+        else
+          mv "$dest" "$backup"
+          echo "[dotfiles/$label] bak $rel -> $(basename "$backup")"
+        fi
+      else
+        echo "[dotfiles/$label] ERR $rel — file exists and is not a symlink, refusing to overwrite" >&2
+        echo "                      back it up manually, or re-run with --force" >&2
+        exit 1
+      fi
     fi
 
     ln -s "$file" "$dest"
