@@ -18,7 +18,11 @@ setopt PROMPT_SUBST
 PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
 
 # PATH
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+# `mise` shims live under ~/.local/share/mise/shims and expose global tools
+# (npm-installed CLIs like `claude`, `pnpm`, etc). They are NOT added by
+# `mise activate` — that only handles project-local versions — so we put
+# the shims dir on PATH explicitly.
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/.cargo/bin:$PATH"
 
 # Editor
 export EDITOR="nvim"
