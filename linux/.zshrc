@@ -48,9 +48,16 @@ if [ -f "$HOME/.cargo/env" ]; then
 fi
 
 # Land in the projects mount on every new interactive shell so `limactl
-# shell <vm>` drops the user straight into their code. Silent + guarded
-# so shells that boot before /mnt/dev is ready (or when the symlink is
-# missing) do not spam an error.
-if [ -d "$HOME/projects" ] && [ "$PWD" = "$HOME" ]; then
-  cd "$HOME/projects" || true
+# shell <vm>` drops the user straight into their code.
+#
+# `limactl shell` tries to mirror the Mac's CWD inside the VM. When the
+# Mac path does not exist in the guest (e.g. running from ~/Documents/dev
+# on macOS, which is not a real path inside the VM), Lima leaves the
+# shell in a broken PWD and prints "no such file or directory" errors
+# from any downstream `cd` hook. We treat "broken PWD" and "home" as
+# equivalent invitations to jump to ~/projects.
+if [ -d "$HOME/projects" ]; then
+  if [ ! -d "$PWD" ] || [ "$PWD" = "$HOME" ]; then
+    cd "$HOME/projects" || true
+  fi
 fi
