@@ -5,6 +5,13 @@
 # .zshenv so non-interactive callers (`limactl shell <vm> <cmd>`, cron,
 # CI hooks) see them too.
 
+# Powerlevel10k instant prompt. Repaints the cached prompt before the rest of
+# this file runs, so shell startup feels instant. It must stay at the very top
+# and nothing above it may write to stdout/stderr, or p10k prints a warning.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
 # History
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=50000
@@ -15,12 +22,35 @@ setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
 setopt AUTO_CD INTERACTIVE_COMMENTS
 autoload -Uz compinit && compinit -i
 
-# Prompt: minimal, shows path + git branch if any
-autoload -Uz vcs_info
-precmd() { vcs_info }
-zstyle ':vcs_info:git:*' formats ' (%b)'
-setopt PROMPT_SUBST
-PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
+# Prompt: powerlevel10k, driven by ~/.p10k.zsh from the common/ layer — the
+# same config this repo installs on macOS, so both look identical.
+#
+# The theme itself is not a dotfile; it is cloned per machine (devbox's
+# provision.sh puts it in ~/repos/powerlevel10k). When it is absent — a plain
+# server, or a VM provisioned before p10k was added — fall back to the minimal
+# path + git-branch prompt instead of leaving the shell promptless.
+_p10k_theme=""
+for _candidate in \
+  "$HOME/repos/powerlevel10k/powerlevel10k.zsh-theme" \
+  "$HOME/powerlevel10k/powerlevel10k.zsh-theme" \
+  "/usr/share/powerlevel10k/powerlevel10k.zsh-theme"; do
+  if [[ -r "$_candidate" ]]; then
+    _p10k_theme="$_candidate"
+    break
+  fi
+done
+
+if [[ -n "$_p10k_theme" ]]; then
+  source "$_p10k_theme"
+  [[ -r "$HOME/.p10k.zsh" ]] && source "$HOME/.p10k.zsh"
+else
+  autoload -Uz vcs_info
+  precmd() { vcs_info }
+  zstyle ':vcs_info:git:*' formats ' (%b)'
+  setopt PROMPT_SUBST
+  PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
+fi
+unset _p10k_theme _candidate
 
 # Colors
 export CLICOLOR=1
