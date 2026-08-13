@@ -20,7 +20,15 @@ setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
 
 # Basic zsh niceties
 setopt AUTO_CD INTERACTIVE_COMMENTS
-autoload -Uz compinit && compinit -i
+
+# zsh-autocomplete (marlonrichert/zsh-autocomplete). Must be sourced BEFORE
+# `compinit` — it calls its own compinit with the flags it needs. Absence is
+# tolerated so plain servers without the clone still get a working shell.
+if [[ -r "$HOME/repos/zsh-autocomplete/zsh-autocomplete.plugin.zsh" ]]; then
+  source "$HOME/repos/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
+else
+  autoload -Uz compinit && compinit -i
+fi
 
 # Prompt: powerlevel10k, driven by ~/.p10k.zsh from the common/ layer — the
 # same config this repo installs on macOS, so both look identical.
@@ -91,3 +99,12 @@ if [ -d "$HOME/projects" ]; then
     cd "$HOME/projects" || true
   fi
 fi
+
+# zsh-autosuggestions + zsh-syntax-highlighting — Mac parity for interactive
+# shells. Both installed by the devbox provisioner via apt. Sources the apt
+# paths on Ubuntu; silently no-ops on systems without them. Syntax highlighting
+# hooks ZLE and must be the LAST plugin sourced (its own docs insist on it).
+[[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && \
+  source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
+  source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
