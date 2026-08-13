@@ -25,6 +25,17 @@ setopt AUTO_CD INTERACTIVE_COMMENTS
 # `compinit` — it calls its own compinit with the flags it needs. Absence is
 # tolerated so plain servers without the clone still get a working shell.
 if [[ -r "$HOME/repos/zsh-autocomplete/zsh-autocomplete.plugin.zsh" ]]; then
+  # autocomplete binds keys to widgets (menu-search, recent-paths) that it
+  # only defines lazily. syntax-highlighting scans every binding at load and
+  # warns loudly about the "missing" widgets. Pre-declaring them as no-op
+  # user widgets silences the warnings without changing behaviour — the
+  # real definitions from autocomplete override these at first use.
+  zle -N menu-search
+  zle -N recent-paths
+  # chpwd_recent_dirs (used by autocomplete's recent-paths widget) writes to
+  # a state dir that zsh does not create on its own. Missing dir => noisy
+  # `no such file or directory` on every `cd`.
+  [[ -d "$HOME/.local/share/zsh" ]] || mkdir -p "$HOME/.local/share/zsh"
   source "$HOME/repos/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
 else
   autoload -Uz compinit && compinit -i

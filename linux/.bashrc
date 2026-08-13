@@ -12,6 +12,18 @@ case $- in
   *) return ;;
 esac
 
+# `limactl shell <vm>` invokes /bin/bash regardless of the user's login
+# shell (chsh has no effect on it). Everything else — plugins, p10k,
+# autocomplete — lives in .zshrc, so hand control to zsh right away when
+# it is available. Set DEVBOX_BASH_STAY=1 before `limactl shell` if you
+# ever need to debug something in bash itself.
+if [ -z "${DEVBOX_BASH_STAY:-}" ] && [ -x /usr/bin/zsh ]; then
+  export SHELL=/usr/bin/zsh
+  exec /usr/bin/zsh -l
+fi
+
+# --- Fallback bash config (hosts without zsh, or DEVBOX_BASH_STAY=1) --------
+
 # History
 HISTSIZE=50000
 HISTFILESIZE=50000
