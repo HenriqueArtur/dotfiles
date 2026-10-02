@@ -18,3 +18,10 @@ export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/.cargo/bin:$PA
 # it up; the interactive shell will just re-export the same value.
 export EDITOR="nvim"
 export VISUAL="nvim"
+
+# Ubuntu's /etc/zsh/zshrc runs `compinit` before ~/.zshrc unless this is set.
+# That early dump (~/.zcompdump) lacks zsh-autocomplete's Completions/, and
+# the plugin reuses an existing dump instead of rebuilding it, so its
+# functions never load: up-arrow prints `_autocomplete__history_lines: command
+# not found`. The plugin runs its own compinit; skip the global one.
+skip_global_compinit=1
